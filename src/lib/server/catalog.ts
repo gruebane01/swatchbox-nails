@@ -1,0 +1,136 @@
+import { getDb } from './db';
+
+export type CatalogFilter = {
+  search?: string;
+  brands?: string[];
+  types?: string[];
+  colors?: string[];
+  finishes?: string[];
+  effects?: string[];
+  sort?: string;
+};
+
+export interface InventoryPolish {
+  id: number;
+  name: string;
+  collectionId: string | null;
+  notes: string;
+  createdAt: string;
+  brandId: number;
+  brand: string;
+  typeId: number;
+  type: string;
+  myRating: number | null;
+  tags: { color: string[]; finish: string[]; effect: string[] };
+  ratings: { userId: number; username: string; value: number; active: boolean }[];
+  photos: { id: number; label: string; cover: boolean; url: string }[];
+  personalNote: string;
+}
+
+function normalizedNames(values: string[] | undefined): string[] {
+  return [...new Set((values ?? []).map((value) => value.trim()).filter(Boolean))];
+}
+
+export function getInventory(userId: number, filter: CatalogFilter = {}) {
+  const db = getDb();
+  const clauses: string[] = [];
+  const params: (string | number)[] = [userId];
+  const query = filter.search?.trim().toLocaleLowerCase();
+  if (query) {
+    const partial = `%${query.replace(/[\\%_]/g, '\\$&')}%`;
+    clauses.push(`(
+      LOWER(p.name) LIKE ? ESCAPE '\\' OR LOWER(b.name) LIKE ? ESCAPE '\\'
+      OR LOWER(p.notes) LIKE ? ESCAPE '\\'
+      OR LOWER(COALESCE(p.collection_id, '')) = ? OR CAST(p.id AS TEXT) = ?
+      OR EXISTS (SELECT 1 FROM personal_notes pn WHERE pn.polish_id = p.id AND pn.user_id = ? AND LOWER(pn.note) LIKE ? ESCAPE '\\')
+    )`);
+    params.push(partial, partial, partial, query, query, userId, partial);
+  }
+
+  const brandNames = normalizedNames(filter.brands);
+  if (brandNames.length) {
+    clauses.push(`b.name IN (${brandNames.map(() => '?').join(',')})`);
+    params.push(...brandNames);
+  }
+  const typeNames = normalizedNames(filter.types);
+  if (typeNames.length) {
+    clauses.push(`pt.name IN (${typeNames.map(() => '?').join(',')})`);
+    params.push(...typeNames);
+  }
+  for (const [category, names] of [
+    ['color', normalizedNames(filter.colors)],
+    ['finish', normalizedNames(filter.finishes)],
+    ['effect', normalizedNames(filter.effects)]
+  ] as const) {
+    if (!names.length) continue;
+    clauses.push(`EXISTS (
+      SELECT 1 FROM polish_tags ptag JOIN tags t ON t.id = ptag.tag_id
+      WHERE ptag.polish_id = p.id AND t.category = ? AND t.name IN (${names.map(() => '?').join(',')})
+    )`);
+    params.push(category, ...names);
+  }
+
+  const orderBy: Record<string, string> = {
+    brand: 'b.name COLLATE NOCASE, p.name COLLATE NOCASE',
+    date: 'p.created_at DESC, p.id DESC',
+    myrating_desc: 'COALESCE(my_rating.value, 0) DESC, p.name COLLATE NOCASE',
+    myrating_asc: 'COALESCE(my_rating.value, 0), p.name COLLATE NOCASE'
+  };
+  const order = orderBy[filter.sort ?? ''] ?? 'p.name COLLATE NOCASE';
+  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+  const polishes = db.prepare(`
+    SELECT p.id, p.name, p.collection_id AS collectionId, p.notes, p.created_at AS createdAt,
+      b.id AS brandId, b.name AS brand, pt.id AS typeId, pt.name AS type,
+      my_rating.value AS myRating
+    FROM polishes p
+    JOIN brands b ON b.id = p.brand_id
+    JOIN product_types pt ON pt.id = p.type_id
+    LEFT JOIN ratings my_rating ON my_rating.polish_id = p.id AND my_rating.user_id = ?
+    ${where}
+    ORDER BY ${order}
+  `).all(...params) as Omit<InventoryPolish, 'tags' | 'ratings' | 'photos' | 'personalNote'>[];
+
+  const tagRows = db.prepare(`
+    SELECT pt.polish_id, t.category, t.name FROM polish_tags pt
+    JOIN tags t ON t.id = pt.tag_id
+  `).all() as { polish_id: number; category: string; name: string }[];
+  const ratingRows = db.prepare(`
+    SELECT r.polish_id, r.value, r.user_id, u.username, u.active FROM ratings r JOIN users u ON u.id = r.user_id
+  `).all() as { polish_id: number; value: number; user_id: number; username: string; active: number }[];
+  const photoRows = db.prepare('SELECT id, polish_id, label, is_cover FROM photos ORDER BY id')
+    .all() as { id: number; polish_id: number; label: string; is_cover: number }[];
+  const ownNotes = db.prepare('SELECT polish_id, note FROM personal_notes WHERE user_id = ?')
+    .all(userId) as { polish_id: number; note: string }[];
+
+  return polishes.map((polish): InventoryPolish => {
+    const id = polish.id;
+    const tags = { color: [] as string[], finish: [] as string[], effect: [] as string[] };
+    for (const tag of tagRows) if (tag.polish_id === id) tags[tag.category as keyof typeof tags].push(tag.name);
+    return {
+      ...polish,
+      tags,
+      ratings: ratingRows.filter((rating) => rating.polish_id === id).map((rating) => ({
+        userId: rating.user_id, username: rating.username, value: rating.value, active: Boolean(rating.active)
+      })),
+      photos: photoRows.filter((photo) => photo.polish_id === id).map((photo) => ({
+        id: photo.id, label: photo.label, cover: Boolean(photo.is_cover), url: `/images/${photo.id}`
+      })),
+      personalNote: ownNotes.find((note) => note.polish_id === id)?.note ?? ''
+    };
+  });
+}
+
+export function getTaxonomy() {
+  const db = getDb();
+  return {
+    brands: db.prepare(`
+      SELECT b.id, b.name, b.website, COUNT(p.id) AS polishCount FROM brands b
+      LEFT JOIN polishes p ON p.brand_id = b.id GROUP BY b.id ORDER BY b.name COLLATE NOCASE
+    `).all() as { id: number; name: string; website: string; polishCount: number }[],
+    types: db.prepare(`
+      SELECT t.id, t.name, COUNT(p.id) AS polishCount FROM product_types t
+      LEFT JOIN polishes p ON p.type_id = t.id GROUP BY t.id ORDER BY t.name COLLATE NOCASE
+    `).all() as { id: number; name: string; polishCount: number }[],
+    tags: db.prepare('SELECT id, category, name FROM tags ORDER BY category, name COLLATE NOCASE').all() as { id: number; category: string; name: string }[]
+  };
+}

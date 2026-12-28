@@ -1,0 +1,49 @@
+<script lang="ts">
+  import type { PageProps } from './$types';
+  let { data, form }: PageProps = $props();
+  let theme = $state('light');
+
+  function toggleTheme() {
+    theme = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('swatchbox-theme', theme);
+  }
+
+  $effect(() => {
+    const saved = localStorage.getItem('swatchbox-theme');
+    theme = saved === 'light' || saved === 'dark'
+      ? saved
+      : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
+  });
+</script>
+
+<svelte:head>
+  <title>Sign in · Swatchbox</title>
+  <meta name="description" content="Shared household nail polish inventory" />
+</svelte:head>
+
+<main class="login-page">
+  <section class="login-card">
+    <header class="login-head">
+      <a class="brand-mark" href="/login" aria-label="Swatchbox home">◈ <strong>Swatchbox</strong></a>
+      <button class="quiet" type="button" aria-label="Toggle light or dark theme" onclick={toggleTheme}>
+        {theme === 'dark' ? '☼ Light' : '☾ Dark'}
+      </button>
+    </header>
+    <h1>Sign in</h1>
+    <p class="muted">Shared household nail polish inventory.</p>
+    {#if form?.message}<p class="banner danger" role="alert">{form.message}</p>{/if}
+    {#if !data.hasAccounts}
+      <p class="banner warning">No administrator account exists yet. Run <code>npm run admin -- bootstrap</code> on the server to create one.</p>
+    {/if}
+    <form method="POST" action="?/login">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required />
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required />
+      <button class="primary full" type="submit">Sign in</button>
+    </form>
+    <p class="fineprint">Sessions expire after 30 days of inactivity. Sign out when finished on a shared device.</p>
+  </section>
+</main>

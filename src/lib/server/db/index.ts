@@ -1,0 +1,124 @@
+import Database from 'better-sqlite3';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+let connection: Database.Database | undefined;
+
+const initialTypes = ['polish', 'top coat', 'base coat', 'strengthener', 'ridge filler'];
+const initialTags = {
+  color: ['black', 'white', 'gray', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'nude', 'clear'],
+  finish: ['glossy', 'matte', 'satin'],
+  effect: ['glitter', 'shimmer', 'holographic', 'iridescent', 'glow-in-the-dark', 'thermal', 'magnetic']
+};
+
+export function getDb(): Database.Database {
+  if (connection) return connection;
+  const dataDir = process.env.DATA_DIR || join(process.cwd(), 'data');
+  mkdirSync(dataDir, { recursive: true });
+  connection = new Database(join(dataDir, 'swatchbox.sqlite'));
+  connection.pragma('journal_mode = WAL');
+  connection.pragma('foreign_keys = ON');
+  connection.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT NOT NULL COLLATE NOCASE UNIQUE,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL CHECK (role IN ('admin', 'member')),
+      active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS sessions (
+      id TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      token_hash TEXT NOT NULL UNIQUE,
+      last_seen TEXT NOT NULL,
+      admin_mode INTEGER NOT NULL DEFAULT 0 CHECK (admin_mode IN (0, 1))
+    );
+    CREATE INDEX IF NOT EXISTS sessions_last_seen ON sessions(last_seen);
+    CREATE TABLE IF NOT EXISTS login_attempts (
+      identifier TEXT NOT NULL,
+      attempted_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS login_attempts_recent ON login_attempts(identifier, attempted_at);
+    CREATE TABLE IF NOT EXISTS brands (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+      website TEXT NOT NULL DEFAULT ''
+    );
+    CREATE TABLE IF NOT EXISTS product_types (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL COLLATE NOCASE UNIQUE
+    );
+    CREATE TABLE IF NOT EXISTS tags (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      category TEXT NOT NULL CHECK (category IN ('color', 'finish', 'effect')),
+      name TEXT NOT NULL COLLATE NOCASE,
+      UNIQUE(category, name)
+    );
+    CREATE TABLE IF NOT EXISTS polishes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      brand_id INTEGER NOT NULL REFERENCES brands(id) ON DELETE RESTRICT,
+      type_id INTEGER NOT NULL REFERENCES product_types(id) ON DELETE RESTRICT,
+      collection_id TEXT UNIQUE,
+      notes TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS polishes_name ON polishes(name COLLATE NOCASE);
+    CREATE TABLE IF NOT EXISTS polish_tags (
+      polish_id INTEGER NOT NULL REFERENCES polishes(id) ON DELETE CASCADE,
+      tag_id INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+      PRIMARY KEY(polish_id, tag_id)
+    );
+    CREATE TABLE IF NOT EXISTS ratings (
+      polish_id INTEGER NOT NULL REFERENCES polishes(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+      value REAL NOT NULL CHECK(value >= 0.5 AND value <= 5 AND value * 2 = CAST(value * 2 AS INTEGER)),
+      PRIMARY KEY(polish_id, user_id)
+    );
+    CREATE TABLE IF NOT EXISTS personal_notes (
+      polish_id INTEGER NOT NULL REFERENCES polishes(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      note TEXT NOT NULL,
+      PRIMARY KEY(polish_id, user_id)
+    );
+    CREATE TABLE IF NOT EXISTS photos (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      polish_id INTEGER NOT NULL REFERENCES polishes(id) ON DELETE CASCADE,
+      filename TEXT NOT NULL UNIQUE,
+      label TEXT NOT NULL DEFAULT '',
+      is_cover INTEGER NOT NULL DEFAULT 0 CHECK(is_cover IN (0, 1)),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS one_cover_per_polish ON photos(polish_id) WHERE is_cover = 1;
+    CREATE TABLE IF NOT EXISTS operation_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      timestamp TEXT NOT NULL,
+      level TEXT NOT NULL CHECK (level IN ('info', 'warn', 'error', 'debug')),
+      correlation_id TEXT NOT NULL,
+      actor TEXT NOT NULL,
+      action TEXT NOT NULL,
+      code TEXT NOT NULL,
+      outcome TEXT NOT NULL,
+      message TEXT NOT NULL DEFAULT ''
+    );
+  `);
+
+  const insertType = connection.prepare('INSERT OR IGNORE INTO product_types(name) VALUES (?)');
+  const insertTag = connection.prepare('INSERT OR IGNORE INTO tags(category, name) VALUES (?, ?)');
+  const seed = connection.transaction(() => {
+    for (const type of initialTypes) insertType.run(type);
+    for (const [category, names] of Object.entries(initialTags)) {
+      for (const name of names) insertTag.run(category, name);
+    }
+  });
+  seed();
+  return connection;
+}
+
+export function closeDb(): void {
+  connection?.close();
+  connection = undefined;
+}
+
+export { initialTags, initialTypes };

@@ -1,0 +1,12 @@
+node_modules
+.svelte-kit
+build
+dist
+.git
+.env
+data
+backups
+tests
+checkpoints
+spec.*
+swatchbox_wireframe_prototype.html

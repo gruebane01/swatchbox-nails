@@ -1,0 +1,40 @@
+metadata:
+  generated: "2026-12-28"
+  source_plan: "spec.implementation.md"
+  target_tasks: "spec.implementation.md"
+summary:
+  total_plan_items: 12
+  covered_plan_items: 12
+  missing_plan_items: 0
+  coverage_percentage: 100.0
+  total_tasks_generated: 38
+  orphan_tasks: 0
+phases:
+  - phase_id: "Phase-1"
+    items:
+      - {item_id: "1.1", tasks: [T001, T002]}
+      - {item_id: "1.2", tasks: [T003, T004, T005]}
+  - phase_id: "Phase-2"
+    items:
+      - {item_id: "2.1", tasks: [T006, T007]}
+      - {item_id: "2.2", tasks: [T008, T009, T010, T011]}
+      - {item_id: "2.3", tasks: [T012, T013, T014, T015]}
+  - phase_id: "Phase-3"
+    items:
+      - {item_id: "3.1", tasks: [T016, T017, T018, T019]}
+      - {item_id: "3.2", tasks: [T020, T021]}
+      - {item_id: "3.3", tasks: [T022, T023]}
+  - phase_id: "Phase-4"
+    items:
+      - {item_id: "4.1", tasks: [T024, T025, T026]}
+      - {item_id: "4.2", tasks: [T027, T028, T029]}
+      - {item_id: "4.3", tasks: [T030, T031, T032, T033, T034]}
+  - phase_id: "Phase-5"
+    items:
+      - {item_id: "5.1", tasks: [T035, T036, T037, T038]}
+missing_plan_items: []
+orphan_tasks: []
+validation:
+  passed: true
+  errors: []
+  warnings: []

@@ -1,0 +1,67 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { closeDb, getDb } from '../src/lib/server/db';
+import { hashPassword, verifyPassword, createSession, findSession } from '../src/lib/server/auth';
+import { getInventory, getTaxonomy } from '../src/lib/server/catalog';
+
+let dataDir = '';
+
+afterEach(() => {
+  closeDb();
+  if (dataDir) rmSync(dataDir, { recursive: true, force: true });
+  dataDir = '';
+  delete process.env.DATA_DIR;
+});
+
+function setup() {
+  dataDir = mkdtempSync(join(tmpdir(), 'swatchbox-test-'));
+  process.env.DATA_DIR = dataDir;
+  const db = getDb();
+  db.prepare('INSERT INTO users(username, password_hash, role) VALUES (?, ?, ?)')
+    .run('Jen', hashPassword('a-secure-test-password'), 'admin');
+  db.prepare('INSERT INTO users(username, password_hash, role) VALUES (?, ?, ?)')
+    .run('Mike', hashPassword('another-secure-test-password'), 'member');
+  db.prepare('INSERT INTO brands(name) VALUES (?)').run('Example');
+  const brandId = Number((db.prepare('SELECT id FROM brands WHERE name = ?').get('Example') as { id: number }).id);
+  const typeId = Number((db.prepare("SELECT id FROM product_types WHERE name = 'polish'").get() as { id: number }).id);
+  const polishId = Number(db.prepare('INSERT INTO polishes(name, brand_id, type_id) VALUES (?, ?, ?)')
+    .run('Berry', brandId, typeId).lastInsertRowid);
+  return { db, polishId };
+}
+
+describe('persistent catalog and identity data', () => {
+  it('seeds only the required starter classifications and rejects case-insensitive duplicates', () => {
+    const { db } = setup();
+    expect(getTaxonomy().types.map((type) => type.name)).toContain('ridge filler');
+    expect(getTaxonomy().tags.filter((tag) => tag.category === 'color')).toHaveLength(13);
+    expect(() => db.prepare('INSERT INTO brands(name) VALUES (?)').run('EXAMPLE')).toThrow();
+  });
+
+  it('keeps sequential polish IDs after deletion and enforces unique collection IDs', () => {
+    const { db, polishId } = setup();
+    const typeId = Number((db.prepare("SELECT id FROM product_types WHERE name = 'polish'").get() as { id: number }).id);
+    const brandId = Number((db.prepare('SELECT id FROM brands').get() as { id: number }).id);
+    db.prepare('UPDATE polishes SET collection_id = ? WHERE id = ?').run('set-1', polishId);
+    expect(() => db.prepare('INSERT INTO polishes(name, brand_id, type_id, collection_id) VALUES (?, ?, ?, ?)')
+      .run('Duplicate', brandId, typeId, 'set-1')).toThrow();
+    db.prepare('DELETE FROM polishes WHERE id = ?').run(polishId);
+    const next = db.prepare('INSERT INTO polishes(name, brand_id, type_id) VALUES (?, ?, ?)')
+      .run('Next', brandId, typeId);
+    expect(Number(next.lastInsertRowid)).toBeGreaterThan(polishId);
+  });
+
+  it('limits private-note search to the signed-in user and persists hashed sessions', () => {
+    const { db, polishId } = setup();
+    const users = db.prepare('SELECT id, username FROM users ORDER BY id').all() as { id: number; username: string }[];
+    db.prepare('INSERT INTO personal_notes(polish_id, user_id, note) VALUES (?, ?, ?)')
+      .run(polishId, users[0].id, 'secret color note');
+    expect(getInventory(users[0].id, { search: 'secret color' })).toHaveLength(1);
+    expect(getInventory(users[1].id, { search: 'secret color' })).toHaveLength(0);
+    const session = createSession(users[0].id);
+    expect(findSession(session.token)?.username).toBe('Jen');
+    expect((db.prepare('SELECT token_hash FROM sessions').get() as { token_hash: string }).token_hash).not.toBe(session.token);
+    expect(verifyPassword('a-secure-test-password', (db.prepare('SELECT password_hash FROM users WHERE id = ?').get(users[0].id) as { password_hash: string }).password_hash)).toBe(true);
+  });
+});
