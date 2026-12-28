@@ -1,0 +1,37 @@
+<script lang="ts">
+  import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte';
+
+  interface Props {
+    action: string;
+    fields: Record<string, string | number>;
+    label: string;
+    title: string;
+    description: string;
+    confirmLabel: string;
+    buttonClass?: string;
+    ariaLabel?: string;
+    disabled?: boolean;
+  }
+
+  let { action, fields, label, title, description, confirmLabel, buttonClass = 'button small danger-button', ariaLabel, disabled = false }: Props = $props();
+</script>
+
+<Dialog role="alertdialog">
+  <Dialog.Trigger class={`btn ${buttonClass}`} aria-label={ariaLabel} {disabled}>{label}</Dialog.Trigger>
+  <Portal>
+    <Dialog.Backdrop class="dialog-backdrop" />
+    <Dialog.Positioner class="dialog-positioner">
+      <Dialog.Content class="card modal-box">
+        <Dialog.Title class="dialog-title">{title}</Dialog.Title>
+        <Dialog.Description>{description}</Dialog.Description>
+        <div class="button-row">
+          <Dialog.CloseTrigger class="btn button">Cancel</Dialog.CloseTrigger>
+          <form method="POST" {action}>
+            {#each Object.entries(fields) as [name, value]}<input type="hidden" {name} {value} />{/each}
+            <button class="btn button danger-button" type="submit">{confirmLabel}</button>
+          </form>
+        </div>
+      </Dialog.Content>
+    </Dialog.Positioner>
+  </Portal>
+</Dialog>

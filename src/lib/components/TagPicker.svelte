@@ -60,8 +60,8 @@
       event.preventDefault();
       open = true;
       activeIndex = activeIndex <= 0 ? candidates.length - 1 : activeIndex - 1;
-    } else if ((event.key === 'Enter' || event.key === 'Tab') && open && candidates.length) {
-      event.preventDefault();
+    } else if ((event.key === 'Enter' || (event.key === 'Tab' && (trimmedQuery || activeIndex >= 0))) && open && candidates.length) {
+      if (event.key === 'Enter') event.preventDefault();
       const option = candidates[activeIndex < 0 ? 0 : activeIndex];
       choose(option.value);
     } else if (event.key === 'Backspace' && !query && values.length) {
@@ -73,7 +73,7 @@
 <div class="tag-picker" data-category={category}>
   {#each values as value, index}
     <input type="hidden" name={category} {value} />
-    <span class="tag-choice">
+    <span class="chip tag-choice">
       {value}
       <button class="tag-remove" type="button" aria-label={`Remove ${value}`} onclick={() => remove(index)}>×</button>
     </span>
@@ -83,6 +83,7 @@
     type="text"
     value={query}
     placeholder={`Type to add ${category}…`}
+    aria-label={`Add ${category} tags`}
     autocomplete="off"
     role="combobox"
     aria-autocomplete="list"
@@ -90,6 +91,7 @@
     aria-controls={`tag-options-${category}`}
     aria-activedescendant={activeIndex >= 0 ? `tag-option-${category}-${activeIndex}` : undefined}
     onfocus={() => open = true}
+    onblur={() => { open = false; activeIndex = -1; }}
     oninput={(event) => {
       query = event.currentTarget.value;
       activeIndex = -1;
@@ -98,12 +100,13 @@
     onkeydown={handleKeydown}
   />
   {#if open && candidates.length}
-    <div id={`tag-options-${category}`} class="tag-options" role="listbox">
+    <div id={`tag-options-${category}`} class="tag-options" role="listbox" tabindex="-1">
       {#each candidates as option, index}
         <button
           id={`tag-option-${category}-${index}`}
           class={activeIndex === index ? 'tag-option active' : 'tag-option'}
           type="button"
+          tabindex="-1"
           role="option"
           aria-selected={activeIndex === index}
           onmousedown={(event) => event.preventDefault()}

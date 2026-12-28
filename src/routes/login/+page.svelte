@@ -5,7 +5,7 @@
 
   function toggleTheme() {
     theme = theme === 'light' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.mode = theme;
     localStorage.setItem('swatchbox-theme', theme);
   }
 
@@ -14,7 +14,7 @@
     theme = saved === 'light' || saved === 'dark'
       ? saved
       : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.mode = theme;
   });
 </script>
 
@@ -24,7 +24,7 @@
 </svelte:head>
 
 <main class="login-page">
-  <section class="login-card">
+  <section class="card login-card">
     <header class="login-head">
       <a class="brand-mark" href="/login" aria-label="Swatchbox home">◈ <strong>Swatchbox</strong></a>
       <button class="quiet" type="button" aria-label="Toggle light or dark theme" onclick={toggleTheme}>
@@ -42,7 +42,7 @@
       <input id="username" name="username" autocomplete="username" required />
       <label for="password">Password</label>
       <input id="password" name="password" type="password" autocomplete="current-password" required />
-      <button class="primary full" type="submit">Sign in</button>
+      <button class="btn preset-filled-primary-500 primary full" type="submit">Sign in</button>
     </form>
     <p class="fineprint">Sessions expire after 30 days of inactivity. Sign out when finished on a shared device.</p>
   </section>

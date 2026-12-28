@@ -44,7 +44,7 @@ export function getInventory(userId: number, filter: CatalogFilter = {}) {
       OR LOWER(COALESCE(p.collection_id, '')) = ? OR CAST(p.id AS TEXT) = ?
       OR EXISTS (SELECT 1 FROM personal_notes pn WHERE pn.polish_id = p.id AND pn.user_id = ? AND LOWER(pn.note) LIKE ? ESCAPE '\\')
     )`);
-    params.push(partial, partial, partial, query, query, userId, partial);
+    params.push(partial, partial, partial, query, query.startsWith('#') ? query.slice(1) : query, userId, partial);
   }
 
   const brandNames = normalizedNames(filter.brands);

@@ -44,5 +44,6 @@ describe('shared inventory search and filters', () => {
     expect(getInventory(1, { colors: ['red', 'blue'], effects: ['glitter'] }).map((row) => row.name)).toEqual(['Berry']);
     expect(getInventory(1, { search: 'SET-02' }).map((row) => row.name)).toEqual(['Blue Thermal']);
     expect(getInventory(1, { search: String(blueThermal) }).map((row) => row.name)).toEqual(['Blue Thermal']);
+    expect(getInventory(1, { search: `#${blueThermal}` }).map((row) => row.name)).toEqual(['Blue Thermal']);
   });
 });

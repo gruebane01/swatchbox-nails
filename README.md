@@ -2,6 +2,8 @@
 
 Swatchbox is a responsive shared nail-polish inventory for a household. It stores a shared catalog, individual half-star ratings, private per-user notes, processed photos, and structured operational logs in SQLite and a Docker-managed data volume.
 
+The interface uses Skeleton UI with a compact custom theme, including multi-select filter popovers and keyboard-accessible tag chips and ratings.
+
 ## Run locally
 
 Requires Node.js 22.22.2 or newer and npm.
@@ -34,11 +36,20 @@ mkdir -p backups
 docker compose up -d --build
 ```
 
+Open `http://localhost:3000`. To access the app from other devices or through HTTPS, set `ORIGIN` in a `.env` file to the exact public URL (for example, `ORIGIN=http://swatchbox.local:3000`) and use that same URL on every device. Include the port when it is not the default for the protocol. After changing it, run `docker compose up -d`. If `PORT` is changed without setting `ORIGIN`, the localhost default uses that port.
+
 Create the initial account within the running image:
 
 ```sh
-docker compose exec -e ADMIN_PASSWORD='a-long-unique-password' swatchbox node scripts/admin.ts bootstrap jen
+printf 'Password: '
+read -rs ADMIN_PASSWORD
+printf '\n'
+export ADMIN_PASSWORD
+docker compose exec -e ADMIN_PASSWORD swatchbox npm run admin -- bootstrap jen
+unset ADMIN_PASSWORD
 ```
+
+The password is not echoed; use at least 12 characters. If already inside the container, set `ADMIN_PASSWORD` there and run `npm run admin -- bootstrap jen`.
 
 The server must be reachable over the household network or a secured VPN. **HTTP exposes passwords and inventory data to anyone able to observe network traffic.** Put the service behind trusted HTTPS if it will be used outside a protected network. The app requires a network connection; guaranteed PWA installation is not provided.
 

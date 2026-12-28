@@ -72,7 +72,7 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
   const screen = url.searchParams.get('screen') ?? 'inventory';
   const inventory = getInventory(user.id, filters);
   const data = {
-    user, screen, filters, inventory, taxonomy: getTaxonomy(),
+    user, screen, filters, inventory, totalPolishes: (getDb().prepare('SELECT COUNT(*) AS count FROM polishes').get() as { count: number }).count, taxonomy: getTaxonomy(),
     selected: Number(url.searchParams.get('id') ?? 0),
     accounts: [] as { id: number; username: string; role: string; active: boolean }[],
     backups: [] as { name: string; size: number; created: number }[],
@@ -193,7 +193,7 @@ export const actions: Actions = {
     if (!target || target.active) return failed(user, 'rating.delete_former', 'ERR_ACTIVE_RATING', 'Only inactive users’ ratings can be deleted here.');
     getDb().prepare('DELETE FROM ratings WHERE polish_id = ? AND user_id = ?').run(polishId, userId);
     await logged(user, 'rating.delete_former', 'FORMER_RATING_DELETED');
-    return { success: true };
+    redirect(303, `/?screen=detail&id=${polishId}`);
   },
   savePersonalNote: async ({ request, cookies }) => {
     const user = requireUser(cookies);
@@ -207,7 +207,7 @@ export const actions: Actions = {
       getDb().prepare('DELETE FROM personal_notes WHERE polish_id = ? AND user_id = ?').run(polishId, user.id);
     }
     await logged(user, 'personal_note.save', 'PERSONAL_NOTE_SAVED');
-    return { success: true };
+    redirect(303, `/?screen=detail&id=${polishId}`);
   },
   addBrand: async ({ request, cookies }) => {
     const user = requireUser(cookies);
@@ -370,7 +370,7 @@ export const actions: Actions = {
       db.prepare('UPDATE photos SET is_cover = 1 WHERE id = ?').run(id);
     })();
     await logged(user, 'photo.cover', 'PHOTO_COVER_SET');
-    return { success: true };
+    redirect(303, `/?screen=detail&id=${photo.polish_id}`);
   },
   removePhoto: async ({ request, cookies }) => {
     const user = requireUser(cookies);
