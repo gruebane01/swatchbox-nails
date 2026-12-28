@@ -59,7 +59,7 @@
         {#each [1, 2, 3, 4, 5] as star}
           <span class="star-unit">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <defs><linearGradient id={`${id}-${star}`}><stop offset={`${Math.max(0, Math.min(1, display - star + 1)) * 100}%`} stop-color="currentColor" /><stop offset={`${Math.max(0, Math.min(1, display - star + 1)) * 100}%`} stop-color="var(--bg-subtle)" /></linearGradient></defs>
+              <defs><linearGradient id={`${id}-${star}`}><stop offset={`${Math.max(0, Math.min(1, display - star + 1)) * 100}%`} stop-color="currentColor" /><stop offset={`${Math.max(0, Math.min(1, display - star + 1)) * 100}%`} stop-color="var(--color-surface-200-800)" /></linearGradient></defs>
               <path d="M12 2.2l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.09l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.2z" fill={`url(#${id}-${star})`} />
             </svg>
           </span>
@@ -70,7 +70,7 @@
         {#each [1, 2, 3, 4, 5] as star}
           <span class="star-unit">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <defs><linearGradient id={`${id}-${star}`}><stop offset={`${Math.max(0, Math.min(1, display - star + 1)) * 100}%`} stop-color="currentColor" /><stop offset={`${Math.max(0, Math.min(1, display - star + 1)) * 100}%`} stop-color="var(--bg-subtle)" /></linearGradient></defs>
+              <defs><linearGradient id={`${id}-${star}`}><stop offset={`${Math.max(0, Math.min(1, display - star + 1)) * 100}%`} stop-color="currentColor" /><stop offset={`${Math.max(0, Math.min(1, display - star + 1)) * 100}%`} stop-color="var(--color-surface-200-800)" /></linearGradient></defs>
               <path d="M12 2.2l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.09l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.2z" fill={`url(#${id}-${star})`} />
             </svg>
             <button class="star-hit left" type="button" tabindex="-1" aria-label={`Rate ${star - 0.5} stars`} disabled={saving} onmouseenter={() => preview = star - 0.5} onclick={() => save(star - 0.5)}></button>

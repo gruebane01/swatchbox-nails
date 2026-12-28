@@ -2,7 +2,7 @@
 
 Swatchbox is a responsive shared nail-polish inventory for a household. It stores a shared catalog, individual half-star ratings, private per-user notes, processed photos, and structured operational logs in SQLite and a Docker-managed data volume.
 
-The interface uses Skeleton UI with a compact custom theme, including multi-select filter popovers and keyboard-accessible tag chips and ratings.
+The interface uses Skeleton UI's stock Cerberus theme, including multi-select filter popovers and keyboard-accessible tag chips and ratings.
 
 ## Run locally
 

@@ -3,6 +3,7 @@
   import FilterMenu from '$lib/components/FilterMenu.svelte';
   import StarRating from '$lib/components/StarRating.svelte';
   import ConfirmAction from '$lib/components/ConfirmAction.svelte';
+  import TaxonomyTag from '$lib/components/TaxonomyTag.svelte';
   import { getContext, onDestroy, tick } from 'svelte';
   import { goto } from '$app/navigation';
   import type { PageProps } from './$types';
@@ -230,9 +231,7 @@
   <div class="taxonomy-grid">{#each cats as category}
     <section class="panel"><h2>{category[0].toUpperCase() + category.slice(1)}</h2><form method="POST" action="/?/addTag" class="inline-form"><input type="hidden" name="category" value={category} /><input name="name" placeholder={`New ${category}`} required /><button class="button primary" type="submit">Add</button></form>
       <div class="tag-cloud">{#each data.taxonomy.tags.filter((tag) => tag.category === category) as tag}
-        <span class="tag-chip"><form method="POST" action="/?/renameTag" class="inline-form"><input type="hidden" name="id" value={tag.id} /><input name="name" value={tag.name} aria-label={`Rename ${tag.name}`} /><button class="button small" type="submit">Save</button></form>
-          <ConfirmAction action="/?/deleteTag" fields={{ id: tag.id }} label="×" ariaLabel={`Delete ${tag.name}`} buttonClass="icon-danger" title={`Delete ${tag.name}?`} description="This removes the tag from all associated polishes." confirmLabel="Delete Tag" />
-        </span>
+        <TaxonomyTag id={tag.id} name={tag.name} />
       {/each}</div>
     </section>
   {/each}</div>
