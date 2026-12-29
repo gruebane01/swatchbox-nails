@@ -2,12 +2,14 @@
   import { setContext } from 'svelte';
   import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte';
   import type { LayoutProps } from './$types';
+
   let { data, children }: LayoutProps = $props();
   let drawerOpen = $state(false);
   let adminPromptOpen = $state(false);
   let adminPromptError = $state('');
   let adminPromptSaving = $state(false);
-  let theme = $state('light');
+  let theme = $state<'light' | 'dark'>('light');
+
   setContext('openAdminPrompt', () => {
     adminPromptError = '';
     adminPromptOpen = true;
@@ -18,6 +20,7 @@
     document.documentElement.dataset.mode = theme;
     localStorage.setItem('swatchbox-theme', theme);
   }
+
   async function enableAdmin(event: SubmitEvent) {
     event.preventDefault();
     const form = event.currentTarget as HTMLFormElement;
@@ -44,80 +47,149 @@
 
   $effect(() => {
     const saved = localStorage.getItem('swatchbox-theme');
-    theme = saved === 'light' || saved === 'dark'
-      ? saved
-      : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    theme =
+      saved === 'light' || saved === 'dark'
+        ? saved
+        : matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light';
     document.documentElement.dataset.mode = theme;
   });
 </script>
 
 <svelte:head><title>Swatchbox</title></svelte:head>
-<svelte:window onkeydown={(event) => {
-  if (event.key === 'Escape') {
-    drawerOpen = false;
-    adminPromptOpen = false;
-  }
-}} />
+<svelte:window
+  onkeydown={(event) => {
+    if (event.key === 'Escape') {
+      drawerOpen = false;
+      adminPromptOpen = false;
+    }
+  }}
+/>
 
 <div class="app-frame">
-  <header class="app-header">
-    <div class="header-left">
-      <button class="icon-button" aria-label="Open Navigation Menu" aria-expanded={drawerOpen} onclick={() => drawerOpen = !drawerOpen}>☰</button>
-      <a class="brand-mark" href="/">◈ <strong>Swatchbox</strong></a>
-    </div>
-    <div class="header-right">
-      <button class="quiet" type="button" aria-label="Toggle light or dark theme" onclick={toggleTheme}>{theme === 'dark' ? '☼ Light' : '☾ Dark'}</button>
-      <span class="user-pill">{data.user.username}</span>
-      {#if data.user.role === 'admin'}
-        {#if data.user.adminMode}
-          <form method="POST" action="/?/disableAdmin">
-            <button type="submit" class="admin-badge on">Admin: ON</button>
-          </form>
-        {:else}
-          <Dialog open={adminPromptOpen} onOpenChange={(details) => adminPromptOpen = details.open}>
-            <Dialog.Trigger class="chip preset-tonal">Admin: OFF</Dialog.Trigger>
-            <Portal>
-              <Dialog.Backdrop class="dialog-backdrop" />
-              <Dialog.Positioner class="dialog-positioner">
-                <Dialog.Content class="card modal-box">
-                  <Dialog.Title class="dialog-title">Enable Admin Mode</Dialog.Title>
-                  <Dialog.Description>Re-enter your account password. Admin Mode applies only to this session.</Dialog.Description>
-                  {#if adminPromptError}<p class="banner danger" role="alert">{adminPromptError}</p>{/if}
-                  <form onsubmit={enableAdmin}>
-                    <label>Password <input type="password" name="password" autocomplete="current-password" required /></label>
-                    <div class="button-row">
-                      <Dialog.CloseTrigger class="btn preset-tonal">Cancel</Dialog.CloseTrigger>
-                      <button class="btnbtn preset-filled-primary-500" type="submit" disabled={adminPromptSaving}>{adminPromptSaving ? 'Checking…' : 'Enable'}</button>
-                    </div>
-                  </form>
-                </Dialog.Content>
-              </Dialog.Positioner>
-            </Portal>
-          </Dialog>
+  <aside class="sidebar-rail" aria-label="Primary Sidebar">
+    <a class="sidebar-brand" href="/"><span class="diamond">◈</span> <span>Swatchbox</span></a>
+    <a class="btn preset-filled-primary-500 button primary" href="/?screen=form">+ Add Polish</a>
+
+    <nav class="sidebar-nav" aria-label="Main Navigation">
+      <a href="/">Inventory</a>
+      <a href="/?screen=brands">Brands</a>
+      <a href="/?screen=taxonomy">Tags &amp; Types</a>
+      <hr />
+      <a href="/?screen=admin">Admin &amp; Users</a>
+      <a href="/?screen=logs">Operational Logs</a>
+    </nav>
+
+    <div id="sidebar-facets-slot" class="sidebar-facets"></div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-meta">
+        <button class="quiet" type="button" aria-label="Toggle light or dark theme" onclick={toggleTheme}>
+          {theme === 'dark' ? '☼ Light' : '☾ Dark'}
+        </button>
+        <span class="user-pill">{data.user.username}</span>
+        {#if data.user.role === 'admin'}
+          {#if data.user.adminMode}
+            <form method="POST" action="/?/disableAdmin">
+              <button type="submit" class="admin-badge on">Admin: ON</button>
+            </form>
+          {:else}
+            <button type="button" class="chip preset-tonal" onclick={() => { adminPromptError = ''; adminPromptOpen = true; }}>
+              Admin: OFF
+            </button>
+          {/if}
         {/if}
-      {/if}
+      </div>
+      <form method="POST" action="/login?/logout">
+        <button class="btn preset-outlined-error-500 w-full" type="submit">Sign Out</button>
+      </form>
     </div>
-  </header>
-  {#if data.user.adminMode}
-    <div class="admin-banner"><strong>ADMIN MODE ON</strong> — Account actions unlocked for this session. <form method="POST" action="/?/disableAdmin"><button class="quiet" type="submit">Turn Off</button></form></div>
-  {/if}
-  <div class="shell">
+  </aside>
+
+  <div class="workspace-col">
+    <header class="mobile-bar">
+      <button
+        class="icon-button"
+        type="button"
+        aria-label="Open Navigation Menu"
+        aria-expanded={drawerOpen}
+        onclick={() => (drawerOpen = true)}
+      >
+        ☰
+      </button>
+      <a class="sidebar-brand" href="/"><span class="diamond">◈</span> <span>Swatchbox</span></a>
+      <a class="btn preset-filled-primary-500 button primary" href="/?screen=form">+ Add</a>
+    </header>
+
     {#if drawerOpen}
-      <button class="drawer-backdrop" aria-label="Close navigation" onclick={() => drawerOpen = false}></button>
-      <nav class="drawer" aria-label="Main Navigation" aria-hidden={!drawerOpen}>
-        <button class="drawer-close" aria-label="Close Menu" onclick={() => drawerOpen = false}>×</button>
-        <a href="/" onclick={() => drawerOpen = false}>Inventory</a>
-        <a href="/?screen=form" onclick={() => drawerOpen = false}>+ Add Polish</a>
-        <a href="/?screen=brands" onclick={() => drawerOpen = false}>Brands</a>
-        <a href="/?screen=taxonomy" onclick={() => drawerOpen = false}>Tags &amp; Types</a>
-        <hr />
-        <a href="/?screen=admin" onclick={() => drawerOpen = false}>Admin &amp; Users</a>
-        <a href="/?screen=logs" onclick={() => drawerOpen = false}>Operational Logs</a>
-        <hr />
-        <form method="POST" action="/login?/logout"><button class="btn preset-outlined-error-500" type="submit">Sign Out</button></form>
-        <footer>Signed in as <strong>{data.user.username}</strong></footer>
+      <button class="drawer-backdrop" aria-label="Close navigation" onclick={() => (drawerOpen = false)}></button>
+      <nav class="drawer" role="dialog" aria-modal="true" aria-label="Main Navigation">
+        <div class="drawer-head">
+          <span class="sidebar-brand"><span class="diamond">◈</span> <span>Swatchbox</span></span>
+          <button class="drawer-close" type="button" aria-label="Close Menu" onclick={() => (drawerOpen = false)}>×</button>
+        </div>
+        <a class="btn preset-filled-primary-500 button primary" href="/?screen=form" onclick={() => (drawerOpen = false)}>+ Add Polish</a>
+        <div class="sidebar-nav">
+          <a href="/" onclick={() => (drawerOpen = false)}>Inventory</a>
+          <a href="/?screen=brands" onclick={() => (drawerOpen = false)}>Brands</a>
+          <a href="/?screen=taxonomy" onclick={() => (drawerOpen = false)}>Tags &amp; Types</a>
+          <hr />
+          <a href="/?screen=admin" onclick={() => (drawerOpen = false)}>Admin &amp; Users</a>
+          <a href="/?screen=logs" onclick={() => (drawerOpen = false)}>Operational Logs</a>
+        </div>
+        <div id="mobile-facets-slot" class="sidebar-facets"></div>
+        <form method="POST" action="/login?/logout">
+          <button class="btn preset-outlined-error-500 w-full" type="submit">Sign Out</button>
+        </form>
+        <footer>
+          <div class="sidebar-meta">
+            <button class="quiet" type="button" onclick={toggleTheme}>
+              {theme === 'dark' ? '☼ Light' : '☾ Dark'}
+            </button>
+            <span>Signed in as <strong>{data.user.username}</strong></span>
+          </div>
+        </footer>
       </nav>
     {/if}
-    <main class="app-body">{@render children()}</main>
+
+    <main class="app-body">
+      {#if data.user.adminMode}
+        <div class="admin-banner">
+          <span><strong>ADMIN MODE ON</strong> — Account actions unlocked for this session.</span>
+          <form method="POST" action="/?/disableAdmin">
+            <button class="quiet" type="submit">Turn Off</button>
+          </form>
+        </div>
+      {/if}
+      {@render children()}
+    </main>
   </div>
 </div>
+
+<Dialog open={adminPromptOpen} onOpenChange={(details) => (adminPromptOpen = details.open)}>
+  <Portal>
+    <Dialog.Backdrop class="dialog-backdrop" />
+    <Dialog.Positioner class="dialog-positioner">
+      <Dialog.Content class="modal-box">
+        <Dialog.Title class="dialog-title">Enable Admin Mode</Dialog.Title>
+        <Dialog.Description class="muted">
+          Re-enter your account password. Admin Mode applies only to this session.
+        </Dialog.Description>
+        {#if adminPromptError}<p class="banner danger" role="alert">{adminPromptError}</p>{/if}
+        <form onsubmit={enableAdmin}>
+          <label>
+            Password
+            <input type="password" name="password" autocomplete="current-password" required />
+          </label>
+          <div class="button-row">
+            <Dialog.CloseTrigger class="btn preset-tonal">Cancel</Dialog.CloseTrigger>
+            <button class="btn preset-filled-primary-500" type="submit" disabled={adminPromptSaving}>
+              {adminPromptSaving ? 'Checking…' : 'Enable'}
+            </button>
+          </div>
+        </form>
+      </Dialog.Content>
+    </Dialog.Positioner>
+  </Portal>
+</Dialog>
