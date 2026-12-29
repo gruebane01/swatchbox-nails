@@ -124,7 +124,7 @@
 
     {#if drawerOpen}
       <button class="drawer-backdrop" aria-label="Close navigation" onclick={() => (drawerOpen = false)}></button>
-      <nav class="drawer" role="dialog" aria-modal="true" aria-label="Main Navigation">
+      <div class="drawer" role="dialog" aria-modal="true" aria-label="Main Navigation">
         <div class="drawer-head">
           <span class="sidebar-brand"><span class="diamond">◈</span> <span>Swatchbox</span></span>
           <button class="drawer-close" type="button" aria-label="Close Menu" onclick={() => (drawerOpen = false)}>×</button>
@@ -150,7 +150,7 @@
             <span>Signed in as <strong>{data.user.username}</strong></span>
           </div>
         </footer>
-      </nav>
+      </div>
     {/if}
 
     <main class="app-body">
