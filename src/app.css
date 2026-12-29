@@ -40,6 +40,16 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+/* outside `@layer base` to ensure priority */
+:root[data-mode='light'] :is(h1, h2, h3, .brand-mark, .tile-title),
+[data-mode='light'] :is(h1, h2, h3, .brand-mark, .tile-title) {
+  color: var(--sb-ink);
+}
+
+[data-mode='dark'] :is(h1, h2, h3, .brand-mark, .tile-title) {
+  color: var(--sb-ink);
+}
+
 @layer base {
   html {
     min-width: 320px;
@@ -336,7 +346,9 @@
 /* Canvas toolbar & facets */
 .page-heading {
   justify-content: space-between;
-  align-items: flex-end;
+  /* align-items: flex-end; */
+  align-items: flex-start;
+  gap: 0.75rem;
   flex-wrap: wrap;
   padding-bottom: 0.75rem;
   margin-bottom: 1rem;
@@ -805,6 +817,10 @@
 
 .inline-form {
   flex-wrap: wrap;
+}
+
+.page-heading .inline-form {
+  flex-wrap: nowrap;
 }
 
 .inline-form input {
