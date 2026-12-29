@@ -13,7 +13,7 @@
     disabled?: boolean;
   }
 
-  let { action, fields, label, title, description, confirmLabel, buttonClass = 'button small danger-button', ariaLabel, disabled = false }: Props = $props();
+  let { action, fields, label, title, description, confirmLabel, buttonClass = 'btn-sm preset-tonal-error', ariaLabel, disabled = false }: Props = $props();
 </script>
 
 <Dialog role="alertdialog">
@@ -28,7 +28,7 @@
           <Dialog.CloseTrigger class="btn button">Cancel</Dialog.CloseTrigger>
           <form method="POST" {action}>
             {#each Object.entries(fields) as [name, value]}<input type="hidden" {name} {value} />{/each}
-            <button class="btn button danger-button" type="submit">{confirmLabel}</button>
+            <button class="btn-base preset-tonal-error" type="submit">{confirmLabel}</button>
           </form>
         </div>
       </Dialog.Content>

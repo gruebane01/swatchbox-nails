@@ -113,7 +113,7 @@
           onclick={() => choose(option.value)}
         >
           {option.isNew ? `Create "${option.value}"` : option.value}
-          {#if option.isNew}<span class="badge">New</span>{/if}
+          {#if option.isNew}<span class="preset-tonal">New</span>{/if}
         </button>
       {/each}
     </div>

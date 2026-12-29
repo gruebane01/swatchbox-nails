@@ -43,14 +43,8 @@ code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas
 .drawer-close { align-self: flex-end; }
 .drawer hr { width: 100%; }
 .drawer footer { margin-top: auto; padding: .75rem .25rem 0; }
-.sign-out { color: var(--color-error-600-400) !important; }
 .page-heading { justify-content: space-between; flex-wrap: wrap; margin-bottom: 1rem; }
 .page-heading p { margin: 0; }
-.muted, .fineprint { color: var(--color-surface-600-400); font-size: .875rem; }
-.primary { @apply preset-filled-primary-500; }
-.small { @apply btn-sm; }
-.danger-button { @apply preset-tonal-error; }
-.full { width: 100%; margin-top: .5rem; }
 
 .filter-bar { @apply card bg-surface-100-900; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; padding: 1rem; }
 .filter-bar .search { flex: 1 1 225px; }
@@ -66,12 +60,11 @@ code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas
 .polish-tile { overflow: hidden; }
 .swatch-box { @apply bg-surface-200-800; position: relative; display: flex; min-height: 86px; align-items: center; justify-content: center; overflow: hidden; }
 .swatch-box img { width: 100%; height: 100%; min-height: 86px; max-height: 140px; object-fit: cover; }
-.photo-count { @apply badge preset-filled; position: absolute; top: .5rem; right: .5rem; }
+.photo-count { @apply preset-tonal preset-filled; position: absolute; top: .5rem; right: .5rem; }
 .tile-body { padding: 1rem; }
 .tile-title { display: block; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .tile-brand { margin: .25rem 0 .5rem; color: var(--color-surface-600-400); }
 .tile-meta { flex-wrap: wrap; }
-.badge { @apply preset-tonal; }
 .star-rating-wrap { min-width: 0; }
 .tile-body .star-rating-wrap { margin-top: .5rem; }
 .star-rating { display: flex; align-items: center; gap: .5rem; }

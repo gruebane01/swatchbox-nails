@@ -75,7 +75,7 @@
           </form>
         {:else}
           <Dialog open={adminPromptOpen} onOpenChange={(details) => adminPromptOpen = details.open}>
-            <Dialog.Trigger class="btn admin-badge">Admin: OFF</Dialog.Trigger>
+            <Dialog.Trigger class="chip preset-tonal">Admin: OFF</Dialog.Trigger>
             <Portal>
               <Dialog.Backdrop class="dialog-backdrop" />
               <Dialog.Positioner class="dialog-positioner">
@@ -86,8 +86,8 @@
                   <form onsubmit={enableAdmin}>
                     <label>Password <input type="password" name="password" autocomplete="current-password" required /></label>
                     <div class="button-row">
-                      <Dialog.CloseTrigger class="btn button">Cancel</Dialog.CloseTrigger>
-                      <button class="btn button primary" type="submit" disabled={adminPromptSaving}>{adminPromptSaving ? 'Checking…' : 'Enable'}</button>
+                      <Dialog.CloseTrigger class="btn preset-tonal">Cancel</Dialog.CloseTrigger>
+                      <button class="btnbtn preset-filled-primary-500" type="submit" disabled={adminPromptSaving}>{adminPromptSaving ? 'Checking…' : 'Enable'}</button>
                     </div>
                   </form>
                 </Dialog.Content>
@@ -114,7 +114,7 @@
         <a href="/?screen=admin" onclick={() => drawerOpen = false}>Admin &amp; Users</a>
         <a href="/?screen=logs" onclick={() => drawerOpen = false}>Operational Logs</a>
         <hr />
-        <form method="POST" action="/login?/logout"><button class="sign-out" type="submit">Sign Out</button></form>
+        <form method="POST" action="/login?/logout"><button class="btn preset-outlined-error-500" type="submit">Sign Out</button></form>
         <footer>Signed in as <strong>{data.user.username}</strong></footer>
       </nav>
     {/if}

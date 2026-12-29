@@ -80,7 +80,7 @@
       </div>
     {/if}
     <span class="mono">{display ? display.toFixed(1) : '—'}</span>
-    {#if showClear && !readonly}<button class="btn small" type="button" disabled={saving || !value} onclick={() => save(0)}>Clear</button>{/if}
+    {#if showClear && !readonly}<button class="btn-sm" type="button" disabled={saving || !value} onclick={() => save(0)}>Clear</button>{/if}
   </div>
   {#if error}<p class="rating-error" role="alert">{error}</p>{/if}
 </div>

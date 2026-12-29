@@ -35,8 +35,8 @@
         void cancelEditing();
       }
     }} />
-    <button class="button small" type="submit">Save</button>
-    <button class="button small" type="button" onclick={cancelEditing}>Cancel</button>
+    <button class="btn-sm" type="submit">Save</button>
+    <button class="btn-sm" type="button" onclick={cancelEditing}>Cancel</button>
   </form>
 {:else}
   <span class="tag-chip">

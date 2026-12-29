@@ -84,7 +84,7 @@
 
 {#if data.screen === 'inventory'}
   <section class="page-heading">
-    <div><h1>Shared Inventory</h1><p class="muted">{data.inventory.length} of {data.totalPolishes} polishes · Showing {data.user.username}’s rating</p></div>
+    <div><h1>Shared Inventory</h1><p class="text-surface-600-400 text-sm">{data.inventory.length} of {data.totalPolishes} polishes · Showing {data.user.username}’s rating</p></div>
     <a class="btn preset-filled-primary-500 button primary" href="/?screen=form">+ Add Polish</a>
   </section>
   {#if filterError}<p class="banner danger" role="alert">{filterError}</p>{/if}
@@ -116,7 +116,7 @@
           <div class="tile-body">
             <a class="tile-title" title={polish.name} href={`/?screen=detail&id=${polish.id}`}>{polish.name}</a>
             <div class="tile-brand">{polish.brand}</div>
-            <div class="tile-meta"><span class="badge">{polish.type}</span><span class="badge mono">#{polish.id}</span>{#if polish.collectionId}<span class="badge mono">{polish.collectionId}</span>{/if}</div>
+            <div class="tile-meta"><span class="preset-tonal">{polish.type}</span><span class="preset-tonal mono">#{polish.id}</span>{#if polish.collectionId}<span class="preset-tonal mono">{polish.collectionId}</span>{/if}</div>
             <StarRating polishId={polish.id} value={polish.myRating} label={`Your rating for ${polish.name}`} />
           </div>
         </article>
@@ -171,7 +171,7 @@
         {/each}</div>
         {#if activePhoto}
           <div class="button-row">
-            {#if !activePhoto.cover}<form method="POST" action="/?/setCover"><input type="hidden" name="photoId" value={activePhoto.id} /><button class="button small" type="submit">Set as Cover</button></form>{/if}
+            {#if !activePhoto.cover}<form method="POST" action="/?/setCover"><input type="hidden" name="photoId" value={activePhoto.id} /><button class="btn-sm" type="submit">Set as Cover</button></form>{/if}
             <ConfirmAction action="/?/removePhoto" fields={{ photoId: activePhoto.id }} label="Remove Photo" title="Remove photo?" description="This permanently removes the selected photo." confirmLabel="Remove Photo" />
           </div>
         {/if}
@@ -179,31 +179,31 @@
       <form method="POST" action="/?/uploadPhoto" enctype="multipart/form-data" class="upload-form">
         <input type="hidden" name="polishId" value={selected.id} />
         <label>Add Photo <input type="file" name="image" accept="image/*,.heic,.heif" required /></label>
-        <p class="fineprint">Maximum 25 MB. Images are resized to 2,048 px and stripped of metadata; the original is not retained.</p>
+        <p class="text-surface-600-400 text-sm">Maximum 25 MB. Images are resized to 2,048 px and stripped of metadata; the original is not retained.</p>
         <button class="button primary" type="submit">Upload Photo</button>
       </form>
     </div>
     <div class="panel">
       <div class="detail-top">
-        <div><div class="tile-meta"><span class="badge mono">#{selected.id}</span>{#if selected.collectionId}<span class="badge mono">{selected.collectionId}</span>{/if}<span class="badge">{selected.type}</span></div>
+        <div><div class="tile-meta"><span class="preset-tonal mono">#{selected.id}</span>{#if selected.collectionId}<span class="preset-tonal mono">{selected.collectionId}</span>{/if}<span class="preset-tonal">{selected.type}</span></div>
           <h1>{selected.name}</h1><p class="tile-brand">{selected.brand}</p></div>
-        <div class="button-row"><a class="button small" href={`/?screen=form&id=${selected.id}`}>Edit</a>
+        <div class="button-row"><a class="btn-sm" href={`/?screen=form&id=${selected.id}`}>Edit</a>
           <ConfirmAction action="/?/deletePolish" fields={{ id: selected.id }} label="Delete" title={`Delete #${selected.id} ${selected.name}?`} description="This permanently removes the polish, its photos and ratings. Its ID will not be reused." confirmLabel="Delete Permanently" />
         </div>
       </div>
-      {#each cats as category}<p><strong>{category[0].toUpperCase() + category.slice(1)}:</strong> {#each selected.tags[category] as tag}<span class="badge">{tag}</span>{:else}—{/each}</p>{/each}
+      {#each cats as category}<p><strong>{category[0].toUpperCase() + category.slice(1)}:</strong> {#each selected.tags[category] as tag}<span class="preset-tonal">{tag}</span>{:else}—{/each}</p>{/each}
       <h2>Shared Notes</h2><p>{selected.notes || 'No shared notes.'}</p>
       <hr />
       <h2>Attributed Ratings</h2>
       <div class="rating-row rating-own"><strong>{data.user.username} (you)</strong><StarRating polishId={selected.id} value={selected.myRating} label={`Your rating for ${selected.name}`} size="lg" showClear /></div>
       {#each selected.ratings.filter((rating) => rating.userId !== data.user.id) as rating}
-        <div class="rating-row"><span><strong>{rating.username}</strong> <span class="badge">{rating.active ? 'Read-only' : 'Inactive'}</span></span><StarRating polishId={selected.id} value={rating.value} label={`${rating.username}'s rating`} color={ratingColor(rating.username, rating.active)} readonly />
+        <div class="rating-row"><span><strong>{rating.username}</strong> <span class="preset-tonal">{rating.active ? 'Read-only' : 'Inactive'}</span></span><StarRating polishId={selected.id} value={rating.value} label={`${rating.username}'s rating`} color={ratingColor(rating.username, rating.active)} readonly />
           {#if !rating.active && data.user.adminMode}
             <ConfirmAction action="/?/deleteFormerRating" fields={{ polishId: selected.id, userId: rating.userId }} label="Delete Rating" title={`Delete ${rating.username}'s rating?`} description="This permanently removes the former user's rating for this polish." confirmLabel="Delete Rating" />
           {/if}
         </div>
       {/each}
-      <section class="personal-note"><h2>Personal Note <span class="muted">(Only visible to {data.user.username})</span></h2>
+      <section class="personal-note"><h2>Personal Note <span class="text-surface-600-400 text-sm">(Only visible to {data.user.username})</span></h2>
         <form method="POST" action="/?/savePersonalNote"><input type="hidden" name="polishId" value={selected.id} />
           <textarea name="note" rows="4" placeholder="Private note only you can see">{selected.personalNote}</textarea><button class="button primary" type="submit">Save Note</button>
         </form>
@@ -212,12 +212,12 @@
   </section>
 
 {:else if data.screen === 'brands'}
-  <section class="page-heading"><div><h1>Brands</h1><p class="muted">Names are unique regardless of capitalization.</p></div></section>
+  <section class="page-heading"><div><h1>Brands</h1><p class="text-surface-600-400 text-sm">Names are unique regardless of capitalization.</p></div></section>
   {#if newBrandName.trim() && data.taxonomy.brands.some((brand) => brand.name.toLocaleLowerCase() === newBrandName.trim().toLocaleLowerCase())}<p class="banner warning">A brand with that name already exists.</p>{/if}
   <form class="panel inline-form" method="POST" action="/?/addBrand"><input name="name" placeholder="Brand name" aria-label="Brand name" bind:value={newBrandName} required /><input type="url" name="website" placeholder="Website (optional)" aria-label="Website" /><button class="button primary" type="submit">Add Brand</button></form>
   <div class="table-wrap"><table><thead><tr><th>Brand</th><th>Website</th><th>Polishes</th><th>Actions</th></tr></thead><tbody>
     {#each data.taxonomy.brands as brand}
-      <tr><td><form method="POST" action="/?/updateBrand" class="inline-form"><input type="hidden" name="id" value={brand.id} /><input name="name" value={brand.name} required /><input type="url" name="website" value={brand.website} placeholder="Website" /><button class="button small" type="submit">Save</button></form></td><td>{#if brand.website}<a href={brand.website} target="_blank" rel="noopener noreferrer">{brand.website}</a>{:else}—{/if}</td><td>{brand.polishCount}</td><td><ConfirmAction action="/?/deleteBrand" fields={{ id: brand.id }} label="Delete" title={`Delete ${brand.name}?`} description="This permanently removes the brand." confirmLabel="Delete Brand" disabled={brand.polishCount > 0} /></td></tr>
+      <tr><td><form method="POST" action="/?/updateBrand" class="inline-form"><input type="hidden" name="id" value={brand.id} /><input name="name" value={brand.name} required /><input type="url" name="website" value={brand.website} placeholder="Website" /><button class="btn-sm" type="submit">Save</button></form></td><td>{#if brand.website}<a href={brand.website} target="_blank" rel="noopener noreferrer">{brand.website}</a>{:else}—{/if}</td><td>{brand.polishCount}</td><td><ConfirmAction action="/?/deleteBrand" fields={{ id: brand.id }} label="Delete" title={`Delete ${brand.name}?`} description="This permanently removes the brand." confirmLabel="Delete Brand" disabled={brand.polishCount > 0} /></td></tr>
     {/each}
   </tbody></table></div>
 
@@ -225,7 +225,7 @@
   <h1>Tags &amp; Types</h1>
   <section class="panel"><h2>Product Types</h2><form method="POST" action="/?/addType" class="inline-form"><input name="name" placeholder="New product type" required /><button class="button primary" type="submit">Add Type</button></form>
     <div class="table-wrap"><table><thead><tr><th>Type</th><th>In Use</th><th>Action</th></tr></thead><tbody>{#each data.taxonomy.types as type}
-      <tr><td><form method="POST" action="/?/updateType" class="inline-form"><input type="hidden" name="id" value={type.id} /><input name="name" value={type.name} required /><button class="button small" type="submit">Rename</button></form></td><td>{type.polishCount}</td><td><ConfirmAction action="/?/deleteType" fields={{ id: type.id }} label="Delete" title={`Delete ${type.name}?`} description="This permanently removes the product type." confirmLabel="Delete Type" disabled={type.polishCount > 0} /></td></tr>
+      <tr><td><form method="POST" action="/?/updateType" class="inline-form"><input type="hidden" name="id" value={type.id} /><input name="name" value={type.name} required /><button class="btn-sm" type="submit">Rename</button></form></td><td>{type.polishCount}</td><td><ConfirmAction action="/?/deleteType" fields={{ id: type.id }} label="Delete" title={`Delete ${type.name}?`} description="This permanently removes the product type." confirmLabel="Delete Type" disabled={type.polishCount > 0} /></td></tr>
     {/each}</tbody></table></div>
   </section>
   <div class="taxonomy-grid">{#each cats as category}
@@ -238,20 +238,20 @@
 
 {:else if data.screen === 'admin'}
   <h1>Admin &amp; Users</h1>
-  {#if !data.user.adminMode}<p class="banner warning">Admin Mode is off. Account actions are locked. {#if data.user.role === 'admin'}<button class="btn small" type="button" onclick={openAdminPrompt}>Enable Admin Mode</button>{/if}</p>{:else}<p class="banner success">Admin Mode is on for this session.</p>{/if}
+  {#if !data.user.adminMode}<p class="banner warning">Admin Mode is off. Account actions are locked. {#if data.user.role === 'admin'}<button class="btn-sm" type="button" onclick={openAdminPrompt}>Enable Admin Mode</button>{/if}</p>{:else}<p class="banner success">Admin Mode is on for this session.</p>{/if}
   <section class="panel"><h2>Household Accounts</h2>
     {#if data.user.adminMode}<form method="POST" action="/?/createAccount" class="inline-form"><input name="username" placeholder="Username" required /><input type="password" name="password" placeholder="Initial password (12+ characters)" minlength="12" required /><select name="role"><option value="member">Member</option><option value="admin">Administrator</option></select><button class="button primary" type="submit">Create Account</button></form>{/if}
     <div class="table-wrap"><table><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Reset password</th><th>Deactivate</th></tr></thead><tbody>
       {#each data.accounts as account}
         <tr><td>{account.username}</td><td>{account.role}</td><td>{account.active ? 'Active' : 'Inactive'}</td>
-          <td><form method="POST" action="/?/resetPassword" class="inline-form"><input type="hidden" name="userId" value={account.id} /><input type="password" name="password" placeholder="New password (12+)" minlength="12" required disabled={!data.user.adminMode} /><button class="button small" type="submit" disabled={!data.user.adminMode}>Reset</button></form></td>
+          <td><form method="POST" action="/?/resetPassword" class="inline-form"><input type="hidden" name="userId" value={account.id} /><input type="password" name="password" placeholder="New password (12+)" minlength="12" required disabled={!data.user.adminMode} /><button class="btn-sm" type="submit" disabled={!data.user.adminMode}>Reset</button></form></td>
           <td><ConfirmAction action="/?/deactivateAccount" fields={{ userId: account.id }} label="Deactivate" title={`Deactivate ${account.username}?`} description="Their ratings remain attributed to this identity." confirmLabel="Deactivate" disabled={!data.user.adminMode || !account.active || isLastActiveAdmin(account)} /></td>
         </tr>
       {/each}
     </tbody></table></div>
   </section>
   <section class="panel"><h2>Daily Backups</h2><p>Scheduled daily at 2:00 a.m. server-local time. Keep the 3 most recent verified archives in the separate backup mount.</p>
-    <p class="muted">Daily backups run at the configured server-local time. Manual verified backups and three-archive retention are also available.</p>
+    <p class="text-surface-600-400 text-sm">Daily backups run at the configured server-local time. Manual verified backups and three-archive retention are also available.</p>
     <form method="POST" action="/?/backupNow"><button class="button" type="submit" disabled={!data.user.adminMode}>Run Backup Now</button></form>
     <div class="table-wrap"><table><thead><tr><th>Archive</th><th>Size</th><th>Status</th></tr></thead><tbody>
       {#each data.backups as backup}
@@ -261,7 +261,7 @@
   </section>
 
 {:else if data.screen === 'logs'}
-  <h1>Operational Logs</h1><p class="muted">Structured completion entries. Passwords and personal-note text are excluded.</p>
+  <h1>Operational Logs</h1><p class="text-surface-600-400 text-sm">Structured completion entries. Passwords and personal-note text are excluded.</p>
   {#each data.logs as entry}
     <pre class={`log-entry log-${entry.level}`}>{JSON.stringify(entry, null, 2)}</pre>
   {:else}<p class="panel empty">No operation log entries yet.</p>{/each}

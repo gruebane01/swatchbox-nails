@@ -29,7 +29,7 @@
 <Popover>
   <Popover.Trigger class="btn filter-trigger">
     {label}
-    {#if choices.length}<span class="badge filter-count">{choices.length}</span>{/if}
+    {#if choices.length}<span class="preset-tonal filter-count">{choices.length}</span>{/if}
     <span aria-hidden="true">▾</span>
   </Popover.Trigger>
   <Portal>
@@ -42,7 +42,7 @@
             {value}
           </label>
         {:else}
-          <span class="muted">No options yet.</span>
+          <span class="text-surface-600-400 text-sm">No options yet.</span>
         {/each}
         <button class="btn quiet filter-clear" type="button" onclick={() => { choices = []; onChange(); }}>Clear</button>
       </Popover.Content>
