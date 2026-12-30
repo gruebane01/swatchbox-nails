@@ -1,15 +1,15 @@
 services:
   swatchbox:
-    build: .
-    image: swatchbox:latest
+    image: ghcr.io/jenrsparks/swatchbox-nails:latest
+    pull_policy: always
     restart: unless-stopped
     ports:
-      - "${PORT:-3000}:3000"
+      - "${PORT:-3092}:3000"
     environment:
       NODE_ENV: production
       DATA_DIR: /data
       BACKUP_DIR: /backups
-      ORIGIN: "${ORIGIN:-http://localhost:${PORT:-3000}}"
+      ORIGIN: "${ORIGIN:-http://localhost:${PORT:-3092}}"
       LOG_DEBUG: "${LOG_DEBUG:-false}"
       LOG_MAX_AGE_DAYS: "${LOG_MAX_AGE_DAYS:-14}"
       LOG_MAX_SIZE_MB: "${LOG_MAX_SIZE_MB:-20}"
